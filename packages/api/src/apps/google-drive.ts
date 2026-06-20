@@ -17,20 +17,13 @@ export const googleDrive: AppDefinition = {
       "openid",
       "email",
       "profile",
-      "https://www.googleapis.com/auth/drive.readonly",
-      "https://www.googleapis.com/auth/drive.file",
+      "https://www.googleapis.com/auth/drive",
     ],
     permissions: [
       {
-        scope: "https://www.googleapis.com/auth/drive.readonly",
-        name: "Read files",
-        description: "View and download all your Drive files",
-        access: "read",
-      },
-      {
-        scope: "https://www.googleapis.com/auth/drive.file",
-        name: "Manage app files",
-        description: "Create and edit files opened or created by OneCLI",
+        scope: "https://www.googleapis.com/auth/drive",
+        name: "Manage files",
+        description: "View and manage all your Drive files",
         access: "write",
       },
       {
