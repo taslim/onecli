@@ -36,6 +36,31 @@ COMPOSE_FILE="$INSTALL_DIR/docker-compose.yml"
 COMPOSE_URL="${ONECLI_COMPOSE_URL:-https://raw.githubusercontent.com/onecli/onecli/main/docker/docker-compose.yml}"
 PROJECT_NAME="onecli"
 
+set_env_value() {
+  env_file="$1"
+  key="$2"
+  value="$3"
+  tmp_file="${env_file}.tmp"
+  found=false
+
+  : > "$tmp_file"
+  if [ -f "$env_file" ]; then
+    while IFS= read -r line || [ -n "$line" ]; do
+      case "$line" in
+        "${key}="*)
+          printf '%s=%s\n' "$key" "$value" >> "$tmp_file"
+          found=true
+          ;;
+        *) printf '%s\n' "$line" >> "$tmp_file" ;;
+      esac
+    done < "$env_file"
+  fi
+  if [ "$found" = false ]; then
+    printf '%s=%s\n' "$key" "$value" >> "$tmp_file"
+  fi
+  mv "$tmp_file" "$env_file"
+}
+
 # Detect the correct bind host for Docker port bindings.
 # Never 0.0.0.0 — that would expose services to the network.
 detect_bind_host() {
@@ -124,6 +149,8 @@ main() {
     echo "Error: Failed to create $INSTALL_DIR" >&2
     exit 1
   fi
+  set_env_value "$INSTALL_DIR/.env" "ONECLI_IMAGE" "$ONECLI_IMAGE"
+  set_env_value "$INSTALL_DIR/.env" "ONECLI_VERSION" "$ONECLI_VERSION"
   echo "  Downloading docker-compose.yml..."
   if command -v curl >/dev/null 2>&1; then
     if ! curl -fsSL "$COMPOSE_URL" -o "$COMPOSE_FILE"; then
