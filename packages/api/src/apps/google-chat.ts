@@ -20,6 +20,7 @@ export const googleChat: AppDefinition = {
       "https://www.googleapis.com/auth/chat.spaces.readonly",
       "https://www.googleapis.com/auth/chat.messages",
       "https://www.googleapis.com/auth/chat.messages.readonly",
+      "https://www.googleapis.com/auth/chat.messages.reactions",
       "https://www.googleapis.com/auth/chat.memberships",
       "https://www.googleapis.com/auth/chat.memberships.readonly",
     ],
@@ -47,6 +48,12 @@ export const googleChat: AppDefinition = {
         name: "Read messages",
         description: "View messages in Chat spaces",
         access: "read",
+      },
+      {
+        scope: "https://www.googleapis.com/auth/chat.messages.reactions",
+        name: "Manage reactions",
+        description: "View, add, and remove reactions on Chat messages",
+        access: "write",
       },
       {
         scope: "https://www.googleapis.com/auth/chat.memberships",
