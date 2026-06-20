@@ -498,13 +498,29 @@ static APP_PROVIDERS: &[AppProvider] = &[
     AppProvider {
         provider: "google-chat",
         display_name: "Google Chat",
-        host_rules: &[HostRule {
-            pattern: HostPattern::Exact("chat.googleapis.com"),
-            path_prefix: None,
-            strategy: AuthStrategy::Bearer,
-            intercept: false,
-            credential_host_field: None,
-        }],
+        host_rules: &[
+            HostRule {
+                pattern: HostPattern::Exact("chat.googleapis.com"),
+                path_prefix: None,
+                strategy: AuthStrategy::Bearer,
+                intercept: false,
+                credential_host_field: None,
+            },
+            HostRule {
+                pattern: HostPattern::Exact("workspaceevents.googleapis.com"),
+                path_prefix: None,
+                strategy: AuthStrategy::Bearer,
+                intercept: false,
+                credential_host_field: None,
+            },
+            HostRule {
+                pattern: HostPattern::Exact("www.googleapis.com"),
+                path_prefix: Some("/oauth2/"),
+                strategy: AuthStrategy::Bearer,
+                intercept: false,
+                credential_host_field: None,
+            },
+        ],
         refresh: Some(&GOOGLE_REFRESH),
         metadata_headers: &[],
         credential_headers: &[],
@@ -2089,6 +2105,38 @@ mod tests {
             providers_for_host("photoslibrary.googleapis.com"),
             vec!["google-photos"]
         );
+        assert_eq!(
+            providers_for_host("chat.googleapis.com"),
+            vec!["google-chat"]
+        );
+        assert_eq!(
+            providers_for_host("workspaceevents.googleapis.com"),
+            vec!["google-chat"]
+        );
+    }
+
+    #[test]
+    fn google_chat_routes_workspace_events_and_userinfo() {
+        assert_eq!(
+            provider_for_host_and_path("workspaceevents.googleapis.com", "/v1/subscriptions"),
+            Some(("google-chat", "Google Chat"))
+        );
+        assert_eq!(
+            provider_for_host_and_path("www.googleapis.com", "/oauth2/v2/userinfo"),
+            Some(("google-chat", "Google Chat"))
+        );
+
+        let rules =
+            build_app_injection_rules("google-chat", "www.googleapis.com", "ya29.chat_test");
+        assert_eq!(rules.len(), 1);
+        assert_eq!(rules[0].0, "/oauth2/*");
+        assert_eq!(
+            rules[0].1,
+            vec![Injection::SetHeader {
+                name: "authorization".to_string(),
+                value: "Bearer ya29.chat_test".to_string(),
+            }]
+        );
     }
 
     // ── Google Search Console ────────────────────────────────────────
@@ -2151,6 +2199,8 @@ mod tests {
             ("google-search-console", "searchconsole.googleapis.com"),
             ("google-meet", "meet.googleapis.com"),
             ("google-photos", "photoslibrary.googleapis.com"),
+            ("google-chat", "chat.googleapis.com"),
+            ("google-chat", "workspaceevents.googleapis.com"),
         ];
         for (provider, host) in &hosts {
             let injections = build_app_injections(provider, host, "ya29.test");
