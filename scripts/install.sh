@@ -23,12 +23,17 @@
 #   export ONECLI_VERSION=1.2.0
 #   curl -fsSL https://onecli.sh/install | sh
 #
+# Use a custom image and Compose source:
+#   export ONECLI_IMAGE=ghcr.io/example/onecli@sha256:...
+#   export ONECLI_COMPOSE_URL=https://example.com/docker-compose.yml
+#   curl -fsSL https://onecli.sh/install | sh
+#
 # This script checks for Docker, downloads the docker-compose.yml,
 # and starts OneCLI (app + PostgreSQL) on ports 10254 and 10255 by default.
 
 INSTALL_DIR="$HOME/.onecli"
 COMPOSE_FILE="$INSTALL_DIR/docker-compose.yml"
-COMPOSE_URL="https://raw.githubusercontent.com/onecli/onecli/main/docker/docker-compose.yml"
+COMPOSE_URL="${ONECLI_COMPOSE_URL:-https://raw.githubusercontent.com/onecli/onecli/main/docker/docker-compose.yml}"
 PROJECT_NAME="onecli"
 
 # Detect the correct bind host for Docker port bindings.
@@ -108,8 +113,10 @@ main() {
   # ── Resolve version ──
 
   ONECLI_VERSION="${ONECLI_VERSION:-latest}"
-  export ONECLI_VERSION
+  ONECLI_IMAGE="${ONECLI_IMAGE:-ghcr.io/onecli/onecli:${ONECLI_VERSION}}"
+  export ONECLI_IMAGE ONECLI_VERSION
   echo "  Version:   $ONECLI_VERSION"
+  echo "  Image:     $ONECLI_IMAGE"
 
   # ── Download docker-compose.yml ──
 
